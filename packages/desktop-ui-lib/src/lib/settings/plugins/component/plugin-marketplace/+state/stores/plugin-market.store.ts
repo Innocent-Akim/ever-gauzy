@@ -230,15 +230,6 @@ export class PluginMarketplaceStore extends Store<IPluginMarketplaceState> {
 		}));
 	}
 
-	public updatePluginRating(pluginId: string, ratingData: any): void {
-		this.update((state) => ({
-			plugins: state.plugins.map((plugin) =>
-				plugin.id === pluginId ? { ...plugin, rating: ratingData } : plugin
-			),
-			plugin: state.plugin?.id === pluginId ? { ...state.plugin, rating: ratingData } : state.plugin
-		}));
-	}
-
 	// Tags management
 	public setTags(tags: any[]): void {
 		this.update({ tags });

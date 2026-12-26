@@ -386,25 +386,6 @@ export class PluginMarketplaceEffects {
 		)
 	);
 
-	// Rating Effects
-	ratePlugin$ = createEffect(() =>
-		this.action$.pipe(
-			ofType(PluginMarketplaceActions.ratePlugin),
-			switchMap(({ pluginId, rating, review }) =>
-				this.pluginService.ratePlugin(pluginId, rating, review).pipe(
-					tap((ratingData) => {
-						this.pluginMarketplaceStore.updatePluginRating(pluginId, ratingData);
-						this.toastrService.success('Rating submitted successfully');
-					}),
-					catchError((error) => {
-						this.toastrService.error(error.message || 'Failed to submit rating');
-						return EMPTY;
-					})
-				)
-			)
-		)
-	);
-
 	setContextPlugin$ = createEffect(() =>
 		this.action$.pipe(
 			ofType(

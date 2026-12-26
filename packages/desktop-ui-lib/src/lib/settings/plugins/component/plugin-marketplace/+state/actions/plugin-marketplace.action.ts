@@ -181,15 +181,7 @@ export class PluginMarketplaceActions {
 		pluginId
 	}));
 
-	// Rating and review actions
-	public static readonly ratePlugin = createAction(
-		'[Plugin Marketplace] Rate Plugin',
-		(pluginId: ID, rating: number, review?: string) => ({
-			pluginId,
-			rating,
-			review
-		})
-	);
+	// Review actions
 	public static readonly loadPluginReviews = createAction(
 		'[Plugin Marketplace] Load Plugin Reviews',
 		(pluginId: ID) => ({

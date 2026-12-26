@@ -58,10 +58,6 @@ export class PluginService {
 		return this.getAll(params);
 	}
 
-	public ratePlugin(pluginId: string, rating: number, review?: string): Observable<any> {
-		return this.http.post<any>(`${this.endPoint}/${pluginId}/ratings`, { rating, review });
-	}
-
 	public verify({
 		pluginId,
 		versionId,
@@ -70,8 +66,8 @@ export class PluginService {
 		pluginId: string;
 		versionId: string;
 		signature: string;
-	}): Observable<IPlugin> {
-		return this.http.post<IPlugin>(`${this.endPoint}/${pluginId}/verify`, { versionId, signature });
+	}): Observable<boolean> {
+		return this.http.post<boolean>(`${this.endPoint}/${pluginId}/verifications`, { versionId, signature });
 	}
 
 	public install(pluginInstallRequest: { pluginId: string; versionId: string }): Observable<IPluginInstallation> {
