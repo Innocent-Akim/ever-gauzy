@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, type SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { IPlugin, ITag, PluginStatus, PluginType } from '@gauzy/contracts';
+import { NbAutocompleteModule } from '@nebular/theme';
 import { Actions } from '@ngneat/effects-ng';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import {
@@ -69,7 +70,7 @@ enum PluginPriceCategory {
     templateUrl: './plugin-marketplace-filter.component.html',
     styleUrls: ['./plugin-marketplace-filter.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [NbIconModule, NbBadgeModule, NbButtonModule, NbTooltipModule, FormsModule, ReactiveFormsModule, NbFormFieldModule, NbInputModule, NbOptionModule, NbSelectModule, NbButtonGroupModule, NbSpinnerModule, NbCheckboxModule, NbTagModule, NbDatepickerModule, AsyncPipe, TitleCasePipe]
+    imports: [NbAutocompleteModule, NbIconModule, NbBadgeModule, NbButtonModule, NbTooltipModule, FormsModule, ReactiveFormsModule, NbFormFieldModule, NbInputModule, NbOptionModule, NbSelectModule, NbButtonGroupModule, NbSpinnerModule, NbCheckboxModule, NbTagModule, NbDatepickerModule, AsyncPipe, TitleCasePipe]
 })
 export class PluginMarketplaceFilterComponent implements OnInit, OnChanges, OnDestroy {
 	@Input() plugins: IPlugin[] = [];
@@ -85,6 +86,8 @@ export class PluginMarketplaceFilterComponent implements OnInit, OnChanges, OnDe
 
 	// Form and state
 	public filterForm: FormGroup;
+	/** The last filter the form gave the filter service. */
+	private formFilter: IPluginFilter | null = null;
 	public isCollapsed$ = new BehaviorSubject<boolean>(false);
 	public activeFiltersCount$ = new BehaviorSubject<number>(0);
 	public filterSections: IFilterSection[] = [];
@@ -259,6 +262,7 @@ export class PluginMarketplaceFilterComponent implements OnInit, OnChanges, OnDe
 			.subscribe((formValue) => {
 				const filters = this.mapFormValueToFilter(formValue);
 				this.updateActiveFiltersCount(filters);
+				this.formFilter = filters;
 				this.reactiveFilterService.setFilter(filters);
 				this.filterChange.emit(filters);
 			});
@@ -271,6 +275,11 @@ export class PluginMarketplaceFilterComponent implements OnInit, OnChanges, OnDe
 	private setupReactiveStreams(): void {
 		// Subscribe to reactive filter service (with debounce)
 		this.reactiveFilterService.filter$.pipe(untilDestroyed(this)).subscribe((filter) => {
+			// The form's own filter, back from the service after a delay: writing it again would undo what the
+			// user typed in the meantime
+			if (filter === this.formFilter) {
+				return;
+			}
 			// Update form without triggering valueChanges
 			this.filterForm.patchValue(
 				{

@@ -106,7 +106,6 @@ export class PluginMarketplaceEffects {
 			switchMap(({ params = {} }) =>
 				this.pluginService.getAll(params).pipe(
 					tap((response) => {
-						console.log('API Response:', response); // Debug log
 						const items = Array.isArray(response?.items)
 							? response.items
 							: Array.isArray(response)
@@ -326,7 +325,6 @@ export class PluginMarketplaceEffects {
 			switchMap(({ query }) =>
 				this.pluginService.search({ search: query }).pipe(
 					tap((response) => {
-						console.log('Search API Response:', response); // Debug log
 						const items = Array.isArray(response?.items)
 							? response.items
 							: Array.isArray(response)
